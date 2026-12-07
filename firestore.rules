@@ -1,0 +1,45 @@
+rules_version = '2';
+
+// Règles à coller dans la console Firebase → Firestore → Règles.
+// Remplacer UID_CHRISTELE par l'UID de son compte (Authentication → Utilisateurs).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isChristele() {
+      return request.auth != null && request.auth.uid == 'UID_CHRISTELE';
+    }
+
+    function validName(v) {
+      return v is string && v.size() >= 1 && v.size() <= 60;
+    }
+
+    match /demandes/{id} {
+      // Les visiteurs de la carte peuvent seulement DÉPOSER une demande,
+      // avec exactement ces champs et des valeurs contrôlées.
+      allow create: if request.resource.data.keys().hasOnly(
+                         ['prenom', 'nom', 'telephone', 'consentement', 'createdAt', 'vu', 'ajoute'])
+                    && request.resource.data.keys().hasAll(
+                         ['prenom', 'nom', 'telephone', 'consentement', 'createdAt', 'vu', 'ajoute'])
+                    && validName(request.resource.data.prenom)
+                    && validName(request.resource.data.nom)
+                    && request.resource.data.telephone is string
+                    && request.resource.data.telephone.matches('^[+0-9 .()-]{6,25}$')
+                    && request.resource.data.consentement == true
+                    && request.resource.data.vu == false
+                    && request.resource.data.ajoute == false
+                    && request.resource.data.createdAt == request.time;
+
+      // Seule Christèle lit, supprime, et ne modifie que les deux statuts.
+      allow read, delete: if isChristele();
+      allow update: if isChristele()
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vu', 'ajoute'])
+                    && request.resource.data.vu is bool
+                    && request.resource.data.ajoute is bool;
+    }
+
+    // Tout le reste est fermé.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

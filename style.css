@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  background-color: #F6F1EA;
+  background-image:
+    radial-gradient(circle at 15% 0%, rgba(166, 94, 104, 0.10), transparent 45%),
+    radial-gradient(circle at 100% 100%, rgba(217, 199, 178, 0.45), transparent 50%);
+  background-attachment: fixed;
+}
+
+/* Espace perso (/perso/) */
+@layer components {
+  .filter-chip {
+    @apply shrink-0 flex items-center gap-1.5 rounded-full border border-sand bg-white px-3.5 py-1.5 text-[12px] text-muted transition-colors;
+  }
+  .filter-chip[aria-pressed="true"] {
+    @apply bg-ink border-ink text-white;
+  }
+  .pill {
+    @apply inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[12px] font-medium;
+  }
+  .icon-btn {
+    @apply w-10 h-10 rounded-full border border-sand bg-white flex items-center justify-center text-ink hover:border-ink transition-colors;
+  }
+}
+
+button, select, a {
+  font-family: inherit;
+}
+
+/* Photo en arche : silhouette de cabine d'essayage / vitrine de boutique */
+.arch {
+  border-radius: 999px 999px 18px 18px;
+}
+
+#toast {
+  min-width: 220px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
