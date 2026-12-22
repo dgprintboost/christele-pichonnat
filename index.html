@@ -98,6 +98,18 @@
             <span class="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">Téléphone</span>
             <input name="telephone" type="tel" required maxlength="25" inputmode="tel" autocomplete="tel" placeholder="06 12 34 56 78" class="rounded-xl border border-sand bg-white px-3 py-2.5 text-[15px] focus:outline-none focus:border-rose">
           </label>
+          <label class="flex flex-col gap-1">
+            <span class="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">E-mail <span class="normal-case tracking-normal font-normal">(facultatif)</span></span>
+            <input name="email" type="email" maxlength="120" inputmode="email" autocomplete="email" placeholder="vous@exemple.fr" class="rounded-xl border border-sand bg-white px-3 py-2.5 text-[15px] focus:outline-none focus:border-rose">
+          </label>
+          <fieldset class="flex flex-col gap-2">
+            <legend class="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted mb-1">Adresse postale <span class="normal-case tracking-normal font-normal">(facultatif)</span></legend>
+            <input name="adresse" maxlength="120" autocomplete="street-address" placeholder="N° et rue" aria-label="N° et rue" class="rounded-xl border border-sand bg-white px-3 py-2.5 text-[15px] focus:outline-none focus:border-rose">
+            <div class="grid grid-cols-[110px_1fr] gap-2">
+              <input name="codePostal" maxlength="10" inputmode="numeric" autocomplete="postal-code" placeholder="Code postal" aria-label="Code postal" class="rounded-xl border border-sand bg-white px-3 py-2.5 text-[15px] focus:outline-none focus:border-rose">
+              <input name="ville" maxlength="60" autocomplete="address-level2" placeholder="Ville" aria-label="Ville" class="rounded-xl border border-sand bg-white px-3 py-2.5 text-[15px] focus:outline-none focus:border-rose">
+            </div>
+          </fieldset>
           <!-- Champ piège anti-robots : invisible pour les humains -->
           <input name="site" tabindex="-1" autocomplete="off" aria-hidden="true" class="absolute -left-[9999px] w-px h-px opacity-0">
           <label class="flex items-start gap-2.5 text-[12px] leading-snug text-muted mt-1">

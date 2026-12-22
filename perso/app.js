@@ -171,6 +171,10 @@ function start() {
     $("list").innerHTML = items.map(cardHtml).join("");
   }
 
+  // "12 rue X, 45000 Orléans" (parties absentes ignorées)
+  const postal = (d) =>
+    [d.adresse, [d.codePostal, d.ville].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+
   function cardHtml(d) {
     const name = escapeHtml(`${d.prenom} ${d.nom}`);
     const status = d.ajoute
@@ -181,7 +185,9 @@ function start() {
         <div class="flex items-start justify-between gap-3">
           <div class="min-w-0">
             <p class="font-serif text-[22px] font-semibold leading-tight truncate">${name}</p>
-            <a href="tel:${escapeHtml(toE164(d.telephone))}" data-action="seen" class="text-[14px] text-muted hover:text-ink">${escapeHtml(formatPhone(d.telephone))}</a>
+            <a href="tel:${escapeHtml(toE164(d.telephone))}" data-action="seen" class="block text-[14px] text-muted hover:text-ink">${escapeHtml(formatPhone(d.telephone))}</a>
+            ${d.email ? `<a href="mailto:${escapeHtml(d.email)}" data-action="seen" class="block text-[14px] text-muted hover:text-ink truncate"><i class="fa-regular fa-envelope text-[11px] mr-1.5" aria-hidden="true"></i>${escapeHtml(d.email)}</a>` : ""}
+            ${postal(d) ? `<a href="https://maps.apple.com/?q=${encodeURIComponent(postal(d))}" target="_blank" rel="noopener noreferrer" data-action="seen" class="block text-[13px] text-muted hover:text-ink leading-snug mt-0.5"><i class="fa-solid fa-location-dot text-[11px] mr-1.5" aria-hidden="true"></i>${escapeHtml(postal(d))}</a>` : ""}
           </div>
           <div class="shrink-0 text-right">
             ${d.vu ? "" : `<span class="inline-block text-[9px] font-semibold uppercase tracking-[0.2em] text-white bg-rose rounded-full px-2 py-0.5 mb-1">Nouveau</span><br>`}
@@ -264,6 +270,10 @@ function start() {
       `N:${vEscape(d.nom)};${vEscape(d.prenom)};;;`,
       `FN:${vEscape(`${d.prenom} ${d.nom}`)}`,
       `TEL;TYPE=CELL,VOICE:${toE164(d.telephone)}`,
+      ...(d.email ? [`EMAIL;TYPE=INTERNET:${vEscape(d.email)}`] : []),
+      ...(d.adresse || d.codePostal || d.ville
+        ? [`ADR;TYPE=HOME:;;${vEscape(d.adresse ?? "")};${vEscape(d.ville ?? "")};;${vEscape(d.codePostal ?? "")};France`]
+        : []),
       `NOTE:${vEscape(`Cliente Elora — demande reçue via ma carte le ${received}.`)}`,
       "END:VCARD",
     ].join("\r\n");

@@ -124,6 +124,16 @@ leadForm.onsubmit = async (e) => {
   if (!/^[+0-9 .()-]{6,25}$/.test(telephone) || telephone.replace(/\D/g, "").length < 6) {
     return showLeadError("Ce numéro de téléphone ne semble pas valide.");
   }
+  const email = f.email.value.trim();
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return showLeadError("Cette adresse e-mail ne semble pas valide.");
+  }
+  const adresse = f.adresse.value.trim();
+  const codePostal = f.codePostal.value.trim();
+  const ville = f.ville.value.trim();
+  if (codePostal && !/^[0-9A-Za-z -]{4,10}$/.test(codePostal)) {
+    return showLeadError("Ce code postal ne semble pas valide.");
+  }
   if (!f.consentement.checked) return showLeadError("Merci de cocher la case d'accord.");
   if (!isFirebaseConfigured) return showLeadError("Le formulaire n'est pas encore activé.");
 
@@ -135,6 +145,11 @@ leadForm.onsubmit = async (e) => {
       prenom,
       nom,
       telephone,
+      // Facultatifs : absents du document s'ils sont vides
+      ...(email && { email }),
+      ...(adresse && { adresse }),
+      ...(codePostal && { codePostal }),
+      ...(ville && { ville }),
       consentement: true,
       createdAt: serverTimestamp(),
       vu: false,
