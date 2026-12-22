@@ -21,9 +21,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
-  <script type="module" crossorigin src="/christele-pichonnat/assets/main-DtCG1C_5.js"></script>
-  <link rel="modulepreload" crossorigin href="/christele-pichonnat/assets/firebase-config-Cu-yC1hX.js">
-  <link rel="stylesheet" crossorigin href="/christele-pichonnat/assets/firebase-config-NHmmXI6b.css">
+  <script type="module" crossorigin src="/christele-pichonnat/assets/main-Dpdxa9nX.js"></script>
+  <link rel="modulepreload" crossorigin href="/christele-pichonnat/assets/firebase-config-DHG0XibB.js">
+  <link rel="stylesheet" crossorigin href="/christele-pichonnat/assets/firebase-config-DLzUIg25.css">
 </head>
 <body class="font-sans text-ink min-h-[100svh] flex items-center justify-center p-4">
 
@@ -106,14 +106,14 @@
           </label>
           <label class="flex flex-col gap-1">
             <span class="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">Date de naissance <span class="normal-case tracking-normal font-normal">(facultatif)</span></span>
-            <input name="naissance" type="date" min="1900-01-01" autocomplete="bday" class="rounded-xl border border-sand bg-white px-3 py-2.5 text-[15px] focus:outline-none focus:border-rose min-h-[46px]">
+            <input name="naissance" type="date" min="1900-01-01" autocomplete="bday" class="w-full min-w-0 appearance-none rounded-xl border border-sand bg-white px-3 py-2.5 text-[15px] focus:outline-none focus:border-rose min-h-[46px]">
           </label>
-          <fieldset class="flex flex-col gap-2">
+          <fieldset class="min-w-0 m-0 p-0 border-0 flex flex-col gap-2">
             <legend class="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted mb-1">Adresse postale <span class="normal-case tracking-normal font-normal">(facultatif)</span></legend>
-            <input name="adresse" maxlength="120" autocomplete="street-address" placeholder="N° et rue" aria-label="N° et rue" class="rounded-xl border border-sand bg-white px-3 py-2.5 text-[15px] focus:outline-none focus:border-rose">
-            <div class="grid grid-cols-[110px_1fr] gap-2">
-              <input name="codePostal" maxlength="10" inputmode="numeric" autocomplete="postal-code" placeholder="Code postal" aria-label="Code postal" class="rounded-xl border border-sand bg-white px-3 py-2.5 text-[15px] focus:outline-none focus:border-rose">
-              <input name="ville" maxlength="60" autocomplete="address-level2" placeholder="Ville" aria-label="Ville" class="rounded-xl border border-sand bg-white px-3 py-2.5 text-[15px] focus:outline-none focus:border-rose">
+            <input name="adresse" maxlength="120" autocomplete="street-address" placeholder="N° et rue" aria-label="N° et rue" class="w-full min-w-0 rounded-xl border border-sand bg-white px-3 py-2.5 text-[15px] focus:outline-none focus:border-rose">
+            <div class="grid grid-cols-[110px_minmax(0,1fr)] gap-2">
+              <input name="codePostal" maxlength="10" inputmode="numeric" autocomplete="postal-code" placeholder="Code postal" aria-label="Code postal" class="w-full min-w-0 rounded-xl border border-sand bg-white px-3 py-2.5 text-[15px] focus:outline-none focus:border-rose">
+              <input name="ville" maxlength="60" autocomplete="address-level2" placeholder="Ville" aria-label="Ville" class="w-full min-w-0 rounded-xl border border-sand bg-white px-3 py-2.5 text-[15px] focus:outline-none focus:border-rose">
             </div>
           </fieldset>
           <!-- Champ piège anti-robots : invisible pour les humains -->
