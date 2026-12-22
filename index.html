@@ -102,6 +102,10 @@
             <span class="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">E-mail <span class="normal-case tracking-normal font-normal">(facultatif)</span></span>
             <input name="email" type="email" maxlength="120" inputmode="email" autocomplete="email" placeholder="vous@exemple.fr" class="rounded-xl border border-sand bg-white px-3 py-2.5 text-[15px] focus:outline-none focus:border-rose">
           </label>
+          <label class="flex flex-col gap-1">
+            <span class="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">Date de naissance <span class="normal-case tracking-normal font-normal">(facultatif)</span></span>
+            <input name="naissance" type="date" min="1900-01-01" autocomplete="bday" class="rounded-xl border border-sand bg-white px-3 py-2.5 text-[15px] focus:outline-none focus:border-rose min-h-[46px]">
+          </label>
           <fieldset class="flex flex-col gap-2">
             <legend class="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted mb-1">Adresse postale <span class="normal-case tracking-normal font-normal">(facultatif)</span></legend>
             <input name="adresse" maxlength="120" autocomplete="street-address" placeholder="N° et rue" aria-label="N° et rue" class="rounded-xl border border-sand bg-white px-3 py-2.5 text-[15px] focus:outline-none focus:border-rose">

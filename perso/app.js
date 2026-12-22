@@ -175,6 +175,16 @@ function start() {
   const postal = (d) =>
     [d.adresse, [d.codePostal, d.ville].filter(Boolean).join(" ")].filter(Boolean).join(", ");
 
+  // "1985-03-14" → "14 mars 1985 (41 ans)"
+  function birthday(iso) {
+    const [y, m, day] = iso.split("-").map(Number);
+    const date = new Date(y, m - 1, day);
+    const now = new Date();
+    let age = now.getFullYear() - y;
+    if (now < new Date(now.getFullYear(), m - 1, day)) age--;
+    return `${new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" }).format(date)} (${age} ans)`;
+  }
+
   function cardHtml(d) {
     const name = escapeHtml(`${d.prenom} ${d.nom}`);
     const status = d.ajoute
@@ -187,6 +197,7 @@ function start() {
             <p class="font-serif text-[22px] font-semibold leading-tight truncate">${name}</p>
             <a href="tel:${escapeHtml(toE164(d.telephone))}" data-action="seen" class="block text-[14px] text-muted hover:text-ink">${escapeHtml(formatPhone(d.telephone))}</a>
             ${d.email ? `<a href="mailto:${escapeHtml(d.email)}" data-action="seen" class="block text-[14px] text-muted hover:text-ink truncate"><i class="fa-regular fa-envelope text-[11px] mr-1.5" aria-hidden="true"></i>${escapeHtml(d.email)}</a>` : ""}
+            ${d.naissance ? `<p class="text-[13px] text-muted mt-0.5"><i class="fa-solid fa-cake-candles text-[11px] mr-1.5" aria-hidden="true"></i>${escapeHtml(birthday(d.naissance))}</p>` : ""}
             ${postal(d) ? `<a href="https://maps.apple.com/?q=${encodeURIComponent(postal(d))}" target="_blank" rel="noopener noreferrer" data-action="seen" class="block text-[13px] text-muted hover:text-ink leading-snug mt-0.5"><i class="fa-solid fa-location-dot text-[11px] mr-1.5" aria-hidden="true"></i>${escapeHtml(postal(d))}</a>` : ""}
           </div>
           <div class="shrink-0 text-right">
@@ -270,6 +281,7 @@ function start() {
       `N:${vEscape(d.nom)};${vEscape(d.prenom)};;;`,
       `FN:${vEscape(`${d.prenom} ${d.nom}`)}`,
       `TEL;TYPE=CELL,VOICE:${toE164(d.telephone)}`,
+      ...(d.naissance ? [`BDAY:${d.naissance}`] : []),
       ...(d.email ? [`EMAIL;TYPE=INTERNET:${vEscape(d.email)}`] : []),
       ...(d.adresse || d.codePostal || d.ville
         ? [`ADR;TYPE=HOME:;;${vEscape(d.adresse ?? "")};${vEscape(d.ville ?? "")};;${vEscape(d.codePostal ?? "")};France`]

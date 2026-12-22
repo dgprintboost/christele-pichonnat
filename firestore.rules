@@ -22,7 +22,7 @@ service cloud.firestore {
       // Les visiteurs de la carte peuvent seulement DÉPOSER une demande,
       // avec exactement ces champs et des valeurs contrôlées.
       allow create: if request.resource.data.keys().hasOnly(
-                         ['prenom', 'nom', 'telephone', 'email', 'adresse', 'codePostal', 'ville',
+                         ['prenom', 'nom', 'telephone', 'email', 'adresse', 'codePostal', 'ville', 'naissance',
                           'consentement', 'createdAt', 'vu', 'ajoute'])
                     && request.resource.data.keys().hasAll(
                          ['prenom', 'nom', 'telephone', 'consentement', 'createdAt', 'vu', 'ajoute'])
@@ -36,6 +36,9 @@ service cloud.firestore {
                     && optText(request.resource.data, 'adresse', 120)
                     && optText(request.resource.data, 'codePostal', 10)
                     && optText(request.resource.data, 'ville', 60)
+                    && (!('naissance' in request.resource.data)
+                        || (request.resource.data.naissance is string
+                            && request.resource.data.naissance.matches('^(19|20)[0-9]{2}-[01][0-9]-[0-3][0-9]$')))
                     && request.resource.data.consentement == true
                     && request.resource.data.vu == false
                     && request.resource.data.ajoute == false

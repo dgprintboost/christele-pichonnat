@@ -134,6 +134,10 @@ leadForm.onsubmit = async (e) => {
   if (codePostal && !/^[0-9A-Za-z -]{4,10}$/.test(codePostal)) {
     return showLeadError("Ce code postal ne semble pas valide.");
   }
+  const naissance = f.naissance.value; // "AAAA-MM-JJ" ou ""
+  if (naissance && (naissance < "1900-01-01" || naissance > new Date().toISOString().slice(0, 10))) {
+    return showLeadError("Cette date de naissance ne semble pas valide.");
+  }
   if (!f.consentement.checked) return showLeadError("Merci de cocher la case d'accord.");
   if (!isFirebaseConfigured) return showLeadError("Le formulaire n'est pas encore activé.");
 
@@ -150,6 +154,7 @@ leadForm.onsubmit = async (e) => {
       ...(adresse && { adresse }),
       ...(codePostal && { codePostal }),
       ...(ville && { ville }),
+      ...(naissance && { naissance }),
       consentement: true,
       createdAt: serverTimestamp(),
       vu: false,
