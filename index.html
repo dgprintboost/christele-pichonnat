@@ -21,9 +21,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
-  <script type="module" crossorigin src="/christele-pichonnat/assets/main-Dpdxa9nX.js"></script>
-  <link rel="modulepreload" crossorigin href="/christele-pichonnat/assets/firebase-config-DHG0XibB.js">
-  <link rel="stylesheet" crossorigin href="/christele-pichonnat/assets/firebase-config-DLzUIg25.css">
+  <script type="module" crossorigin src="/christele-pichonnat/assets/main-B-Bmzaal.js"></script>
+  <link rel="modulepreload" crossorigin href="/christele-pichonnat/assets/catalogues-DeS6ZQGl.js">
+  <link rel="stylesheet" crossorigin href="/christele-pichonnat/assets/catalogues-BPtyYuVn.css">
 </head>
 <body class="font-sans text-ink min-h-[100svh] flex items-center justify-center p-4">
 
@@ -149,27 +149,13 @@
         <i class="fa-solid fa-arrow-right text-sand text-sm group-hover:translate-x-1 transition-transform" aria-hidden="true"></i>
       </a>
 
-      <!-- Catalogues, en tuiles façon lookbook -->
-      <section class="mt-7 animate-fade-in-up [animation-delay:0.4s]">
+      <!-- Catalogues, en tuiles façon lookbook : gérés depuis l'espace perso (Firestore
+           config/catalogues). Section cachée tant qu'il n'y en a aucun. -->
+      <section id="catalogues" class="hidden mt-7 animate-fade-in-up [animation-delay:0.4s]">
         <h2 class="flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.28em] text-muted">
           <span>Les catalogues</span><span class="flex-grow h-px bg-sand" aria-hidden="true"></span>
         </h2>
-        <div class="grid grid-cols-2 gap-3 mt-3">
-          <a href="https://elora.cc/automne26" target="_blank" rel="noopener noreferrer" class="group flex flex-col justify-between min-h-[120px] rounded-2xl bg-linen p-4 hover:-translate-y-0.5 hover:bg-sand/60 transition-all">
-            <i class="fa-solid fa-leaf text-rose" aria-hidden="true"></i>
-            <div>
-              <strong class="block font-serif text-[22px] font-semibold leading-none">Automne</strong>
-              <span class="block font-serif italic text-[17px] text-muted mt-1">2026</span>
-            </div>
-          </a>
-          <a href="https://elora.cc/hiverwk26" target="_blank" rel="noopener noreferrer" class="group flex flex-col justify-between min-h-[120px] rounded-2xl bg-linen p-4 hover:-translate-y-0.5 hover:bg-sand/60 transition-all">
-            <i class="fa-regular fa-snowflake text-rose" aria-hidden="true"></i>
-            <div>
-              <strong class="block font-serif text-[22px] font-semibold leading-none">Hiver</strong>
-              <span class="block font-serif italic text-[17px] text-muted mt-1">&amp; Weekend</span>
-            </div>
-          </a>
-        </div>
+        <div id="catalogueGrid" class="grid grid-cols-2 gap-3 mt-3"></div>
       </section>
 
       <!-- Réseaux -->
