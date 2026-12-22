@@ -19,6 +19,15 @@
   .filter-chip[aria-pressed="true"] {
     @apply bg-ink border-ink text-white;
   }
+  .tab-btn {
+    @apply pb-2.5 text-[12px] font-semibold uppercase tracking-[0.2em] text-muted border-b-2 border-transparent -mb-px transition-colors;
+  }
+  .tab-btn[aria-selected="true"] {
+    @apply text-ink border-ink;
+  }
+  .cat-field {
+    @apply w-full min-w-0 rounded-xl border border-sand bg-white px-3 py-2.5 text-[15px] focus:outline-none focus:border-rose;
+  }
   .pill {
     @apply inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[12px] font-medium;
   }

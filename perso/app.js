@@ -15,9 +15,21 @@ import {
   updateDoc,
   deleteDoc,
   writeBatch,
+  getDoc,
+  setDoc,
 } from "firebase/firestore";
 import { firebaseConfig, isFirebaseConfigured, COLLECTION } from "../src/firebase-config.js";
 import { toE164, formatPhone } from "../src/phone.js";
+import {
+  CATALOGUES_DOC,
+  DEFAULT_CATALOGUES,
+  MAX_CATALOGUES,
+  MAX_COMMENTAIRE,
+  SAISONS,
+  cleanCatalogues,
+  isValidUrl,
+  renderTiles,
+} from "../src/catalogues.js";
 
 // Durée de conservation annoncée sur la carte (RGPD)
 const RETENTION_MS = 365 * 24 * 60 * 60 * 1000;
@@ -91,6 +103,7 @@ function start() {
     }
     show("viewApp");
     listen();
+    loadCatalogues();
   });
 
   // ── Demandes en temps réel (la cloche se met à jour seule) ───────────────
@@ -269,6 +282,155 @@ function start() {
     batch.commit().catch(() => showToast("La modification n'a pas été enregistrée."));
     if (filter === "new") filter = "all";
   };
+
+  // ── Onglets ──────────────────────────────────────────────────────────────
+  function selectTab(tab) {
+    document.querySelectorAll("[data-tab]").forEach((b) =>
+      b.setAttribute("aria-selected", String(b.dataset.tab === tab)),
+    );
+    $("tabDemandes").classList.toggle("hidden", tab !== "demandes");
+    $("filters").classList.toggle("hidden", tab !== "demandes");
+    $("tabCatalogues").classList.toggle("hidden", tab !== "catalogues");
+  }
+  document.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => selectTab(b.dataset.tab)));
+  selectTab("demandes");
+  // La cloche ramène aux demandes
+  $("bellBtn").addEventListener("click", () => selectTab("demandes"));
+
+  // ── Catalogues de la carte (config/catalogues) ───────────────────────────
+  let catalogues = []; // brouillon en cours d'édition
+  let catDirty = false;
+  const catList = $("catList");
+
+  async function loadCatalogues() {
+    try {
+      const snap = await getDoc(doc(db, ...CATALOGUES_DOC));
+      catalogues = snap.exists() ? cleanCatalogues(snap.data().items) : DEFAULT_CATALOGUES.map((c) => ({ ...c }));
+    } catch (err) {
+      console.error(err);
+      catalogues = [];
+      showCatError("Impossible de charger les catalogues.");
+    }
+    catDirty = false;
+    renderCatEditor();
+  }
+
+  function showCatError(msg) {
+    $("catError").textContent = msg;
+    $("catError").classList.toggle("hidden", !msg);
+  }
+
+  function catRowHtml(c, i) {
+    const options = Object.entries(SAISONS)
+      .map(([k, v]) => `<option value="${k}"${k === c.saison ? " selected" : ""}>${v.label}</option>`)
+      .join("");
+    const urlInvalid = c.url !== "" && !isValidUrl(c.url);
+    return `
+      <li data-index="${i}" class="bg-white rounded-2xl border border-sand/70 p-4 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-semibold uppercase tracking-[0.24em] text-muted">Catalogue ${i + 1}</span>
+          <div class="flex gap-1.5">
+            <button type="button" data-cat="up" aria-label="Monter" class="icon-btn !w-8 !h-8 text-[12px]" ${i === 0 ? "disabled" : ""}><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></button>
+            <button type="button" data-cat="down" aria-label="Descendre" class="icon-btn !w-8 !h-8 text-[12px]" ${i === catalogues.length - 1 ? "disabled" : ""}><i class="fa-solid fa-arrow-down" aria-hidden="true"></i></button>
+            <button type="button" data-cat="remove" aria-label="Supprimer ce catalogue" class="icon-btn !w-8 !h-8 text-[12px] hover:!text-rose hover:!border-rose"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>
+          </div>
+        </div>
+        <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-2">
+          <label class="flex flex-col gap-1 min-w-0">
+            <span class="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">Saison</span>
+            <select data-field="saison" class="cat-field appearance-none">${options}</select>
+          </label>
+          <label class="flex flex-col gap-1 min-w-0">
+            <span class="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">Commentaire <span class="normal-case tracking-normal font-normal">(facultatif)</span></span>
+            <input data-field="commentaire" maxlength="${MAX_COMMENTAIRE}" placeholder="2026, & Weekend…" value="${escapeHtml(c.commentaire)}" class="cat-field">
+          </label>
+        </div>
+        <label class="flex flex-col gap-1 min-w-0">
+          <span class="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">Lien du catalogue</span>
+          <input data-field="url" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://elora.cc/…" value="${escapeHtml(c.url)}" class="cat-field ${urlInvalid || c.url === "" ? "!border-rose/60" : ""}">
+        </label>
+      </li>`;
+  }
+
+  function renderCatEditor() {
+    catList.innerHTML = catalogues.map(catRowHtml).join("");
+    $("catAdd").disabled = catalogues.length >= MAX_CATALOGUES;
+    renderCatPreview();
+  }
+
+  // L'aperçu n'affiche que les catalogues complets, comme la carte
+  function renderCatPreview() {
+    const valid = cleanCatalogues(catalogues);
+    renderTiles($("catPreview"), valid);
+    $("catPreview").classList.toggle("hidden", valid.length === 0);
+    $("catPreviewEmpty").classList.toggle("hidden", valid.length > 0);
+  }
+
+  $("catAdd").onclick = () => {
+    if (catalogues.length >= MAX_CATALOGUES) return;
+    catalogues.push({ saison: "printemps", commentaire: "", url: "" });
+    catDirty = true;
+    renderCatEditor();
+    catList.querySelector("li:last-child [data-field=url]")?.focus();
+  };
+
+  // Saisie : on met à jour le brouillon sans tout redessiner (garde le focus)
+  catList.addEventListener("input", (e) => {
+    const field = e.target.dataset.field;
+    const li = e.target.closest("li");
+    if (!field || !li) return;
+    catalogues[Number(li.dataset.index)][field] = e.target.value;
+    catDirty = true;
+    if (field === "url") {
+      const v = e.target.value.trim();
+      e.target.classList.toggle("!border-rose/60", v === "" || !isValidUrl(v));
+    }
+    showCatError("");
+    renderCatPreview();
+  });
+
+  catList.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-cat]");
+    if (!btn) return;
+    const i = Number(btn.closest("li").dataset.index);
+    if (btn.dataset.cat === "remove") catalogues.splice(i, 1);
+    if (btn.dataset.cat === "up" && i > 0) [catalogues[i - 1], catalogues[i]] = [catalogues[i], catalogues[i - 1]];
+    if (btn.dataset.cat === "down" && i < catalogues.length - 1)
+      [catalogues[i + 1], catalogues[i]] = [catalogues[i], catalogues[i + 1]];
+    catDirty = true;
+    renderCatEditor();
+  });
+
+  $("catForm").onsubmit = async (e) => {
+    e.preventDefault();
+    // Une case sans lien valide n'a pas lieu d'exister : on bloque l'enregistrement
+    const bad = catalogues.findIndex((c) => !isValidUrl(c.url));
+    if (bad !== -1) {
+      showCatError(`Le catalogue ${bad + 1} n'a pas de lien valide (il doit commencer par https://). Corrigez-le ou supprimez-le.`);
+      catList.querySelectorAll("[data-field=url]")[bad]?.focus();
+      return;
+    }
+    const items = cleanCatalogues(catalogues);
+    const btn = $("catSave");
+    btn.disabled = true;
+    try {
+      await setDoc(doc(db, ...CATALOGUES_DOC), { items });
+      catalogues = items.map((c) => ({ ...c }));
+      catDirty = false;
+      renderCatEditor();
+      showToast(items.length ? "Catalogues enregistrés" : "Rubrique catalogues retirée de la carte");
+    } catch (err) {
+      console.error(err);
+      showCatError("L'enregistrement n'a pas abouti.");
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
+  // Évite de perdre des modifications non enregistrées
+  addEventListener("beforeunload", (e) => {
+    if (catDirty) e.preventDefault();
+  });
 
   // ── Fiche contact Apple (vCard) ──────────────────────────────────────────
   const vEscape = (s) => String(s).replace(/\\/g, "\\\\").replace(/[,;]/g, "\\$&").replace(/\r?\n/g, " ");

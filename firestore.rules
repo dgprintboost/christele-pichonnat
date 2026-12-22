@@ -52,6 +52,29 @@ service cloud.firestore {
                     && request.resource.data.ajoute is bool;
     }
 
+    // Catalogues affichés sur la carte : lisibles par tous, modifiables par Christèle.
+    function validCatalogue(c) {
+      return c is map
+        && c.keys().hasOnly(['saison', 'commentaire', 'url'])
+        && c.keys().hasAll(['saison', 'commentaire', 'url'])
+        && c.saison in ['printemps', 'ete', 'automne', 'hiver']
+        && c.commentaire is string && c.commentaire.size() <= 40
+        && c.url is string && c.url.size() <= 500
+        && c.url.matches('^https?://[^\\s]+$');
+    }
+
+    match /config/catalogues {
+      allow read: if true;
+      allow write: if isChristele()
+                   && request.resource.data.keys().hasOnly(['items'])
+                   && request.resource.data.items is list
+                   && request.resource.data.items.size() <= 4
+                   && (request.resource.data.items.size() < 1 || validCatalogue(request.resource.data.items[0]))
+                   && (request.resource.data.items.size() < 2 || validCatalogue(request.resource.data.items[1]))
+                   && (request.resource.data.items.size() < 3 || validCatalogue(request.resource.data.items[2]))
+                   && (request.resource.data.items.size() < 4 || validCatalogue(request.resource.data.items[3]));
+    }
+
     // Tout le reste est fermé.
     match /{document=**} {
       allow read, write: if false;

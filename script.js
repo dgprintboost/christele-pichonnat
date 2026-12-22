@@ -1,4 +1,5 @@
 import { firebaseConfig, isFirebaseConfigured, COLLECTION } from "./src/firebase-config.js";
+import { CATALOGUES_DOC, DEFAULT_CATALOGUES, cleanCatalogues, renderTiles } from "./src/catalogues.js";
 
 // ".../perso" sans barre finale → ".../perso/" (GitHub Pages le fait seul, pas Vite en local)
 if (/\/perso$/.test(location.pathname)) location.replace(`${location.pathname}/${location.search}`);
@@ -77,7 +78,7 @@ document.getElementById("saveBtn").onclick = () => {
 };
 
 // ── Demande de rappel → Firestore (collection "demandes") ──────────────────
-// Le SDK Firebase n'est chargé qu'à l'envoi : la carte reste légère.
+// Firestore (version lite) est chargé en différé, après l'affichage de la carte.
 
 // Chargé une seule fois (un 2e initializeApp lèverait "duplicate-app")
 let firestorePromise;
@@ -173,3 +174,34 @@ function showThanks() {
   leadForm.classList.remove("flex");
   leadThanks.classList.remove("hidden");
 }
+
+// ── Catalogues (modifiables depuis l'espace perso) ──────────────────────────
+// Affichage immédiat depuis le cache local, puis mise à jour depuis Firestore.
+const CATALOGUES_CACHE = "catalogues-v1";
+const cataloguesSection = document.getElementById("catalogues");
+
+function showCatalogues(items) {
+  renderTiles(document.getElementById("catalogueGrid"), items);
+  cataloguesSection.classList.toggle("hidden", items.length === 0);
+}
+
+(async () => {
+  let cached = null;
+  try {
+    cached = JSON.parse(localStorage.getItem(CATALOGUES_CACHE));
+  } catch {}
+  if (Array.isArray(cached)) showCatalogues(cleanCatalogues(cached));
+
+  if (!isFirebaseConfigured) return showCatalogues(DEFAULT_CATALOGUES);
+  try {
+    const { db, doc, getDoc } = await loadFirestore();
+    const snap = await getDoc(doc(db, ...CATALOGUES_DOC));
+    // Jamais enregistrés depuis l'espace perso → catalogues d'origine
+    const items = snap.exists() ? cleanCatalogues(snap.data().items) : DEFAULT_CATALOGUES;
+    localStorage.setItem(CATALOGUES_CACHE, JSON.stringify(items));
+    showCatalogues(items);
+  } catch (err) {
+    // Hors ligne : on garde le cache s'il existe, sinon rien plutôt qu'un lien périmé
+    console.error(err);
+  }
+})();
