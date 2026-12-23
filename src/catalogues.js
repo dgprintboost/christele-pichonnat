@@ -12,7 +12,7 @@ export const SAISONS = {
   hiver: { label: "Hiver", icon: "fa-regular fa-snowflake" },
 };
 
-// Utilisés tant que Christèle n'a jamais enregistré ses catalogues
+// Utilisés tant que Christele n'a jamais enregistré ses catalogues
 export const DEFAULT_CATALOGUES = [
   { saison: "automne", commentaire: "2026", url: "https://elora.cc/automne26" },
   { saison: "hiver", commentaire: "& Weekend", url: "https://elora.cc/hiverwk26" },

@@ -44,7 +44,7 @@ service cloud.firestore {
                     && request.resource.data.ajoute == false
                     && request.resource.data.createdAt == request.time;
 
-      // Seule Christèle lit, supprime, et ne modifie que les deux statuts.
+      // Seule Christele lit, supprime, et ne modifie que les deux statuts.
       allow read, delete: if isChristele();
       allow update: if isChristele()
                     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vu', 'ajoute'])
@@ -52,7 +52,7 @@ service cloud.firestore {
                     && request.resource.data.ajoute is bool;
     }
 
-    // Catalogues affichés sur la carte : lisibles par tous, modifiables par Christèle.
+    // Catalogues affichés sur la carte : lisibles par tous, modifiables par Christele.
     function validCatalogue(c) {
       return c is map
         && c.keys().hasOnly(['saison', 'commentaire', 'url'])

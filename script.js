@@ -7,7 +7,7 @@ if (/\/perso$/.test(location.pathname)) location.replace(`${location.pathname}/$
 const toast = document.getElementById("toast");
 
 const PROFILE = {
-  firstName: "Christèle",
+  firstName: "Christele",
   lastName: "Pichonnat",
   title: "Shopping Planner & Manager",
   company: "Elora",
@@ -30,7 +30,7 @@ document.getElementById("shareBtn").onclick = async () => {
     if (navigator.share) {
       await navigator.share({
         title: `${PROFILE.firstName} ${PROFILE.lastName} — ${PROFILE.company}`,
-        text: "Christèle Pichonnat — Shopping Planner & Manager Elora",
+        text: "Christele Pichonnat — Shopping Planner & Manager Elora",
         url: window.location.href,
       });
     } else {

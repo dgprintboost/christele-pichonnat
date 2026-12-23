@@ -9,7 +9,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(import.meta.dirname, 'index.html'),
-        // Espace perso de Christèle (PWA)
+        // Espace perso de Christele (PWA)
         perso: resolve(import.meta.dirname, 'perso/index.html'),
       },
     },
