@@ -1,7 +1,7 @@
 {
-  "name": "Mes contacts — Christèle Pichonnat",
+  "name": "Mes contacts — Christele Pichonnat",
   "short_name": "Mes contacts",
-  "description": "Demandes de rappel reçues depuis la carte de Christèle Pichonnat.",
+  "description": "Demandes de rappel reçues depuis la carte de Christele Pichonnat.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
